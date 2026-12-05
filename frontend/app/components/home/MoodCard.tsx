@@ -4,20 +4,11 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Clock } from 'lucide-react';
 import { getMood } from '@/lib/api';
-
-type MoodData = {
-  emotion: string;
-  rationale: string;
-  intensity: number;
-  accent_color?: string;
-  key_signals?: string[];
-  history?: { emotion: string; timestamp?: string }[];
-  timestamp?: string;
-};
+import type { MoodResponse } from '@/lib/types';
 
 /** Weekday label from the entry's own timestamp — positional labels drift
  * with <5 entries or across weekends. */
-function dayLabel(ts: string | undefined): string {
+function dayLabel(ts: string | null | undefined): string {
   if (!ts) return '';
   const d = new Date(ts);
   if (Number.isNaN(d.getTime())) return '';
@@ -30,14 +21,14 @@ function isNegative(emotion: string): boolean {
 }
 
 export default function MoodCard() {
-  const [mood, setMood] = useState<MoodData | null>(null);
+  const [mood, setMood] = useState<MoodResponse | null>(null);
   const [minutesAgo, setMinutesAgo] = useState<number | null>(null);
   // Phones clamp the rationale so the card fits one screen; View more expands.
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     getMood()
-      .then((data: MoodData) => {
+      .then((data) => {
         if (process.env.NODE_ENV === 'development') {
           console.log('[MoodCard] API response:', data);
         }

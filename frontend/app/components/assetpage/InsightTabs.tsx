@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { API_URL } from '@/lib/api';
+import { postDeepAnalysis } from '@/lib/api';
+import type { DeepAnalysisTab } from '@/lib/types';
 import styles from './widgets.module.css';
 
 interface InsightTabsProps {
@@ -18,9 +19,9 @@ const TABS = [
   { key: 'bull',    label: 'Bull case'     },
   { key: 'bear',    label: 'Bear case'     },
   { key: 'watch',   label: 'What to watch' },
-] as const;
+] as const satisfies readonly { key: DeepAnalysisTab; label: string }[];
 
-type TabKey = typeof TABS[number]['key'];
+type TabKey = DeepAnalysisTab;
 
 function TypewriterText({ text, animate, onDone }: { text: string; animate: boolean; onDone?: () => void }) {
   const [displayed, setDisplayed] = useState(animate ? '' : text);
@@ -76,7 +77,7 @@ export default function InsightTabs({
   ticker,
 }: InsightTabsProps) {
   const [active, setActive] = useState<TabKey>('summary');
-  const [deepContent, setDeepContent] = useState<Record<string, string>>({});
+  const [deepContent, setDeepContent] = useState<Partial<Record<TabKey, string>>>({});
   const [loading, setLoading] = useState<Record<string, boolean>>({});
   const [animated, setAnimated] = useState<Record<string, boolean>>({});
 
@@ -91,13 +92,7 @@ export default function InsightTabs({
     if (deepContent[key] || loading[key]) return;
     setLoading(prev => ({ ...prev, [key]: true }));
     try {
-      // The backend rebuilds the signal payload server-side from the ticker.
-      const res = await fetch(`${API_URL}/api/deep-analysis`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticker, tab: key }),
-      });
-      const data = await res.json();
+      const data = await postDeepAnalysis(ticker, key);
       setDeepContent(prev => ({ ...prev, [key]: data.content }));
     } catch {
       setDeepContent(prev => ({ ...prev, [key]: 'Deep analysis temporarily unavailable.' }));

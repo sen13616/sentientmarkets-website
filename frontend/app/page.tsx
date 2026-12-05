@@ -26,7 +26,7 @@ export default function Home() {
     (async () => {
       try {
         const data = await getHomeData();
-        const top: any[] = (data.trending_tickers ?? []).slice(0, 5);
+        const top = (data.trending_tickers ?? []).slice(0, 5);
         // The chip % is the 1d PRICE change (cheap cached quote route) — the
         // old mention_change_percent was Reddit mention growth and read as a
         // wildly wrong price stat (e.g. NFLX "+603.6%").

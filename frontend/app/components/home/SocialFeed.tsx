@@ -4,22 +4,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { getHomeData } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
-
-type RedditStock = {
-  rank: number;
-  ticker: string;
-  name: string;
-  mentions: number;
-  mention_change_percent?: number;
-  momentum_signal?: string;
-};
-
-type Article = {
-  title: string;
-  source: string;
-  url: string;
-  published_at: string;
-};
+import type { NewsHeadline, TrendingTicker } from '@/lib/types';
 
 function momentumClass(signal: string): string {
   const s = signal.toLowerCase();
@@ -33,8 +18,8 @@ export default function SocialFeed({
 }: {
   onNavigate: (ticker: string) => void;
 }) {
-  const [trending, setTrending] = useState<RedditStock[]>([]);
-  const [articles, setArticles] = useState<Article[]>([]);
+  const [trending, setTrending] = useState<TrendingTicker[]>([]);
+  const [articles, setArticles] = useState<NewsHeadline[]>([]);
   const [loaded, setLoaded]     = useState(false);
 
   useEffect(() => {
@@ -175,7 +160,7 @@ export default function SocialFeed({
             articles.slice(0, 5).map((article, i) => (
               <motion.a
                 key={i}
-                href={article.url}
+                href={article.url ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 initial={{ opacity: 0, y: 12 }}

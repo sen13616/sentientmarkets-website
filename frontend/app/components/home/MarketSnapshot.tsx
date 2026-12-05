@@ -6,26 +6,9 @@ import { motion } from 'framer-motion';
 import CountUp from '@/app/components/shared/CountUp';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { getHomeData } from '@/lib/api';
+import type { HomeData, MarketIndex, MarketIndexKey } from '@/lib/types';
 
-type IndexData = {
-  price?: number;
-  change?: number;
-  change_percent?: number;
-};
-
-type FGData = {
-  score?: number;
-  one_week_ago?: number;
-  one_month_ago?: number;
-  one_year_ago?: number;
-};
-
-type HomeData = {
-  fear_and_greed?: FGData;
-  market_indices?: Record<string, IndexData>;
-};
-
-const INDEX_DEFS: { key: string; label: string; route?: string }[] = [
+const INDEX_DEFS: { key: MarketIndexKey; label: string; route?: string }[] = [
   // Only the S&P 500 has a breadth page; NASDAQ and Dow tiles display
   // levels but no longer navigate (their index pages were removed).
   { key: 'sp500',  label: 'S&P 500',   route: '/index/sp500' },
@@ -189,7 +172,7 @@ export default function MarketSnapshot() {
         {/* ── Indices grid ── */}
         <div className="flex-[1.2] grid grid-cols-1 md:grid-cols-2 gap-6">
           {INDEX_DEFS.map(({ key, label, route }, i) => {
-            const idx  = indices[key] ?? {};
+            const idx: Partial<MarketIndex> = indices[key] ?? {};
             const isVix = key === 'vix';
             const isPos = (idx.change_percent ?? 0) >= 0;
             const tag   = isVix ? vixTag(idx.price ?? 0) : (isPos ? 'Bullish' : 'Bearish');

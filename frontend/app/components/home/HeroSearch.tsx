@@ -27,7 +27,7 @@ interface TrendingItem {
   /* 1d PRICE change — the old mention_change_percent (Reddit mention growth)
      read as a price stat and confused everyone. */
   price_change_percent: number | null;
-  momentum_signal: string;
+  momentum_signal: string | null;
   market_mood_score: number;
   market_mood_label: string;
 }
@@ -140,7 +140,7 @@ export default function HeroSearch({ onFocusModeChange }: HeroSearchProps) {
     (async () => {
       try {
         const home = await getHomeData();
-        const top: any[] = (home?.trending_tickers ?? []).slice(0, TRENDING_DISPLAY_LIMIT);
+        const top = (home?.trending_tickers ?? []).slice(0, TRENDING_DISPLAY_LIMIT);
         if (top.length === 0) return;
         const sentiments = await Promise.all(
           top.map(t => getSentiment(t.ticker).catch(() => null))

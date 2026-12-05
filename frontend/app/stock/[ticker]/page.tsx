@@ -41,7 +41,7 @@ export default async function StockPage({ params }: Props) {
   const compositePromise = getStockSentimentV2(ticker).catch(() => null);
   const historyPromise = getStockHistoryV2(ticker, 30).catch(() => null);
 
-  const composite: any = await compositePromise;
+  const composite = await compositePromise;
   if (!composite) {
     return <NotCoveredPage ticker={ticker} variant="unavailable" />;
   }

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { API_URL } from '@/lib/api';
+import type { Chart, ScriptableContext, TooltipItem } from 'chart.js';
+import { getPriceHistory } from '@/lib/api';
+import type { PricePeriod } from '@/lib/types';
 import styles from './widgets.module.css';
 
 interface PriceChartProps {
@@ -14,8 +16,8 @@ interface PriceChartProps {
   showIndexComparison?: boolean;
 }
 
-const PERIODS = ['1M', '3M', '6M', '1Y'] as const;
-type Period = typeof PERIODS[number];
+const PERIODS = ['1M', '3M', '6M', '1Y'] as const satisfies readonly PricePeriod[];
+type Period = PricePeriod;
 
 const PERIOD_LABEL: Record<Period, string> = {
   '1M': '1 month',
@@ -57,7 +59,7 @@ export default function PriceChart({
   showIndexComparison = true,
 }: PriceChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const chartRef  = useRef<any>(null);
+  const chartRef  = useRef<Chart<'line', number[], string> | null>(null);
 
   // Sequence counter so a slow older period fetch can never land after a
   // newer one (pill and data always commit together — see switchRange in
@@ -115,7 +117,7 @@ export default function PriceChart({
               pointRadius: 0,
               tension: 0.3,
               fill: true,
-              backgroundColor: (c: any) => {
+              backgroundColor: (c: ScriptableContext<'line'>) => {
                 const g = c.chart.ctx.createLinearGradient(0, 0, 0, 200);
                 g.addColorStop(0, isUp ? 'rgba(29,204,154,0.12)' : 'rgba(240,96,96,0.12)');
                 g.addColorStop(1, isUp ? 'rgba(29,204,154,0)'    : 'rgba(240,96,96,0)');
@@ -156,7 +158,7 @@ export default function PriceChart({
               bodyFont: { family: 'Geist Mono, monospace', size: 11 },
               padding: 10,
               callbacks: {
-                label: (c: any) => {
+                label: (c: TooltipItem<'line'>) => {
                   if (c.datasetIndex === 0) {
                     return `  ${ticker}  $${Number(c.parsed.y).toFixed(2)}`;
                   }
@@ -174,14 +176,14 @@ export default function PriceChart({
             yStock: {
               position: 'left',
               grid:   { color: 'rgba(255,255,255,0.03)' },
-              ticks:  { color: '#4a5568', font: { size: 10, family: 'Geist Mono, monospace' }, callback: (v: any) => '$' + Number(v).toFixed(0) },
+              ticks:  { color: '#4a5568', font: { size: 10, family: 'Geist Mono, monospace' }, callback: (v: string | number) => '$' + Number(v).toFixed(0) },
               border: { display: false },
             },
             yIndex: {
               position: 'right',
               display: showIndexComparison,
               grid:   { display: false },
-              ticks:  { color: '#4a5568', font: { size: 10, family: 'Geist Mono, monospace' }, callback: (v: any) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }) },
+              ticks:  { color: '#4a5568', font: { size: 10, family: 'Geist Mono, monospace' }, callback: (v: string | number) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 }) },
               border: { display: false },
             },
           },
@@ -228,11 +230,11 @@ export default function PriceChart({
 
     setLoading(true);
     try {
-      const res = await fetch(
-        `${API_URL}/api/price-history/${ticker}?period=${period}`
-      );
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      // `ticker` is the route param as AssetPage received it, which Next
+      // leaves percent-encoded (GC=F arrives as GC%3DF). getPriceHistory
+      // encodes its argument, so decode first or the path is double-encoded.
+      // 'default' keeps the browser HTTP cache in play, as the bare fetch did.
+      const data = await getPriceHistory(decodeURIComponent(ticker), period, { cache: 'default' });
       const next = {
         dates: data.dates ?? [],
         stockPrices: data.stock_prices ?? [],
