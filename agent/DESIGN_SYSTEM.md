@@ -8,7 +8,7 @@
 > [`docs/design/DESIGN.md`](../docs/design/DESIGN.md), which wins wherever the two disagree.
 >
 > What this document still describes is the dark `AssetPage`
-> (`frontend/app/components/AssetPage.tsx` + `AssetPage.module.css`) behind the
+> (`frontend/app/components/assetpage/AssetPage.tsx` + `AssetPage.module.css`) behind the
 > `/etf`, `/crypto`, `/commodity` and `/forex` routes: the token names in §1, the stock
 > header, gauge, chart, AI insights, signal pillars and group rows (§6.10–6.15) and the
 > data visualisations in §7. Treat it as a structural reference and read the values from

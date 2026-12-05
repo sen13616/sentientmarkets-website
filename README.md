@@ -139,6 +139,7 @@ backend/                     FastAPI service
   tests/                     pytest suite (no Redis/network needed)
   scripts/probes/            standalone probe_*.py scripts that hit each live data source
   requirements.in            direct dependencies (pip-compile → requirements.txt)
+  requirements-dev.in        dev/test tooling (pip-compile → requirements-dev.txt)
 frontend/                    Next.js 16 (App Router, TypeScript, Tailwind + CSS modules)
   app/
     page.tsx                 homepage (search, mood card, snapshot, social feed, heart canvas)
@@ -148,7 +149,8 @@ frontend/                    Next.js 16 (App Router, TypeScript, Tailwind + CSS 
     etf|crypto|commodity|forex/[ticker]/   dark AssetPage (v1 scorer)
     api-access/              demo-key flow, quickstart, contact form
     technology|about|faq|contact|privacy|terms/
-    components/              stockpage/, indexpage/, screenerpage/, AssetPage, Nav, …
+    components/              shared/ (Nav, Footer, …), home/, charts/, assetpage/ (dark AssetPage),
+                             stockpage/, indexpage/, screenerpage/
   lib/api.ts                 typed backend client
   proxy.ts                   S&P 500 alias 308s, removed-index 404s
 docs/
@@ -222,7 +224,7 @@ ENVIRONMENT=development
 CORS_ORIGINS=               # comma-separated; empty = default deployed origins
 ```
 
-Tests (the test tooling lives in `requirements-dev.txt`):
+Tests (the test tooling lives in `requirements-dev.txt`, which includes the runtime requirements):
 
 ```bash
 cd backend
@@ -232,12 +234,20 @@ pip install -r requirements-dev.txt
 
 Dependencies are managed with [pip-tools](https://pip-tools.readthedocs.io/).
 Do not edit `requirements.txt` by hand: change `backend/requirements.in` and
-run `pip-compile` to regenerate it.
+regenerate the lockfiles:
+
+```bash
+pip-compile --strip-extras requirements.in -o requirements.txt
+pip-compile --strip-extras requirements-dev.in -o requirements-dev.txt
+# bump a single package: add --upgrade-package <name>
+```
 
 `backend/scripts/probes/` holds standalone `probe_*.py` scripts that call each
 live data source; see its README.
 
-### Frontend (Next.js)
+### Frontend (Next.js 16, Node ≥ 20.9)
+
+Dev and build run on Turbopack.
 
 ```bash
 cd frontend

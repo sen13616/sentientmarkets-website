@@ -23,17 +23,18 @@ List every new or modified component with its file path. Reference paths from th
 | Component | File Path | New / Modified |
 |-----------|-----------|----------------|
 | _Example: QuoteBox_ | `frontend/app/components/stockpage/QuoteBox.tsx` | Modified |
-| _Example: MoodCard_ | `frontend/app/components/MoodCard.tsx` | Modified |
+| _Example: MoodCard_ | `frontend/app/components/home/MoodCard.tsx` | Modified |
 
 ### Existing components to be aware of:
-- **Home page:** `frontend/app/page.tsx` (+ `HeroSearch.tsx`, `FadeIn.tsx`, `page.module.css`)
+- **Home page:** `frontend/app/page.tsx` (+ `page.module.css`, `components/home/HeroSearch.tsx`)
 - **Root layout:** `frontend/app/layout.tsx`
-- **Shared chrome:** `frontend/app/components/{Nav,Footer,TickerTape,Reveal,ScrollToTop}.tsx`
-- **Homepage sections:** `frontend/app/components/{MoodCard,MarketSnapshot,SocialFeed,HeartCanvas}.tsx`
+- **Shared chrome:** `frontend/app/components/shared/{Nav,Footer,TickerTape,Reveal,ScrollToTop,FadeIn,CountUp,NavSearch}.tsx`
+- **Homepage sections:** `frontend/app/components/home/{MoodCard,MarketSnapshot,SocialFeed,HeartCanvas,HeroSearch}.tsx`
 - **Light stock page (S&P 500, SentimentAPI):** `frontend/app/stock/[ticker]/page.tsx` → `frontend/app/components/stockpage/`
 - **S&P 500 breadth page:** `frontend/app/index/[ticker]/page.tsx` → `frontend/app/components/indexpage/`
 - **Screener:** `frontend/app/screener/` → `frontend/app/components/screenerpage/`
-- **Dark asset page (v1 scorer):** `frontend/app/components/AssetPage.tsx`, with its pieces in `frontend/app/components/stock/` (`CountUp`, `InsightTabs`, `NavSearch`, `PriceChart`)
+- **Dark asset page (v1 scorer):** `frontend/app/components/assetpage/` (`AssetPage`, `InsightTabs`, `PriceChart`)
+- **Shared chart helpers:** `frontend/app/components/charts/` (`ChartTooltip`, `useDrawIn`, `useCompactChart`)
 - **API layer:** `frontend/lib/api.ts` (typed backend client)
 
 ### Routes:
@@ -43,7 +44,7 @@ List every new or modified component with its file path. Reference paths from th
 ### Styles:
 - `frontend/app/globals.css` — dark design tokens and global styles
 - `frontend/app/page.module.css` — home page
-- `frontend/app/components/AssetPage.module.css` — dark asset page
+- `frontend/app/components/assetpage/{AssetPage,widgets}.module.css` — dark asset page
 - `frontend/app/components/{stockpage,indexpage,screenerpage}/*.module.css` — light pages (alongside Tailwind utilities)
 
 ## Data Sources

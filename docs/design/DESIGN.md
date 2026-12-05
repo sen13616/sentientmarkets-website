@@ -2,7 +2,7 @@
 
 Source of truth for the light-canvas design, extracted from the **shipped homepage
 implementation** as shipped on `main` (`frontend/app/page.tsx`, `page.module.css`,
-`layout.tsx`, `globals.css`, `components/{MoodCard,MarketSnapshot,SocialFeed,Nav,Footer,TickerTape,HeartCanvas}.tsx`).
+`layout.tsx`, `globals.css`, `components/home/{MoodCard,MarketSnapshot,SocialFeed,HeartCanvas}.tsx`, `components/shared/{Nav,Footer,TickerTape}.tsx`).
 It reflects what actually shipped. The dark `AssetPage` used by the ETF, crypto,
 commodity and forex routes is not covered here; its v1 dark-theme reference is
 `agent/DESIGN_SYSTEM.md`.
