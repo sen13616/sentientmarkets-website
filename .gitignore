@@ -1,15 +1,20 @@
-# Environment files — never commit these
+# Environment files — never commit these (the .example templates are committed)
 .env
 .env.local
-backend/.env
-frontend/.env.local
+.env.*
+!.env.example
+!.env.*.example
 
 # Python
 __pycache__/
 *.pyc
 .venv/
-backend/.venv/
 *.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Node
 node_modules/
@@ -42,8 +47,11 @@ Thumbs.db
 .roo
 .trae
 .windsurf
-.venv
-.github
+
+# AI-tool files under .github (workflows stay committable)
+.github/copilot-instructions.md
+.github/prompts/
+.github/instructions/
 
 index-page-mockup-v2.html
 Screener — SentientMarkets.html
