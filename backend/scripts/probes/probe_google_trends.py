@@ -4,9 +4,10 @@ import time
 from dotenv import load_dotenv
 from pytrends.request import TrendReq
 
-load_dotenv()
+# Keys come from backend/.env (two levels up), wherever the probe is run from.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
 
-OUTPUT_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "google_trends_output.txt")
+OUTPUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "google_trends_output.txt")
 
 
 class Tee:
@@ -20,6 +21,7 @@ class Tee:
             s.flush()
 
 
+os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 _outfile = open(OUTPUT_PATH, "w")
 sys.stdout = Tee(sys.__stdout__, _outfile)
 

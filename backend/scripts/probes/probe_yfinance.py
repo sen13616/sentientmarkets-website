@@ -1,7 +1,10 @@
+import os
+
 import yfinance as yf
 from dotenv import load_dotenv
 
-load_dotenv()
+# Keys come from backend/.env (two levels up), wherever the probe is run from.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
 
 TICKER = "AAPL"
 ticker = yf.Ticker(TICKER)

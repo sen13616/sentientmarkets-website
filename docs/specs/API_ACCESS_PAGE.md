@@ -1,4 +1,9 @@
-# APIACESSPAGE.md — Free-tier demo key + contact form
+# API access page — Free-tier demo key + contact form
+
+> **Status:** implemented. The website side lives in `frontend/app/api-access/` and
+> `backend/app/api/routes/contact.py`. `API_Access_draft.html`, mentioned below, was a
+> one-time HTML draft handed to the build session; it has been implemented and is not
+> in this repo. This file was previously `APIACESSPAGE.md` at the repo root.
 
 Shared spec for **two separate Claude Code sessions**:
 

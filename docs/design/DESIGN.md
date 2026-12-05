@@ -1,10 +1,11 @@
 # SentientMarkets — Homepage Design System (FINAL)
 
 Source of truth for the light-canvas design, extracted from the **shipped homepage
-implementation** on `homepage-redesign` (`frontend/app/page.tsx`, `page.module.css`,
+implementation** as shipped on `main` (`frontend/app/page.tsx`, `page.module.css`,
 `layout.tsx`, `globals.css`, `components/{MoodCard,MarketSnapshot,SocialFeed,Nav,Footer,TickerTape,HeartCanvas}.tsx`).
-Where this document and the older `NEW_DESIGN.md` disagree, **this document wins** —
-it reflects what actually shipped.
+It reflects what actually shipped. The dark `AssetPage` used by the ETF, crypto,
+commodity and forex routes is not covered here; its v1 dark-theme reference is
+`agent/DESIGN_SYSTEM.md`.
 
 Voice: editorial research crossed with a quant terminal. White document canvas,
 one blue action color used scarcely, Inter at calm weights, every number in

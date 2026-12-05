@@ -2,12 +2,22 @@
 
 Before marking any feature done, verify every item below.
 
+The site has two visual systems. Work out which one the change belongs to first:
+
+- **Light** (homepage, `/stock`, `/index/sp500`, `/screener`, `/api-access`, content pages):
+  follow [`docs/design/DESIGN.md`](../docs/design/DESIGN.md).
+- **Dark `AssetPage`** (`/etf`, `/crypto`, `/commodity`, `/forex`): follow
+  [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) for structure, and the token values in
+  `frontend/app/globals.css` (see the scope note at the top of that document).
+
 ---
 
 ## Build & Type Safety
 - [ ] `npm run build` passes with zero errors
-- [ ] No TypeScript errors (`tsc --noEmit` clean)
+- [ ] No TypeScript errors (`npx tsc --noEmit` clean)
+- [ ] `npm run lint` (ESLint CLI) reports no new errors
 - [ ] No `any` types introduced without justification
+- [ ] Backend changes: `.venv/bin/python -m pytest tests/ -q` passes (from `backend/`)
 
 ## Responsiveness
 - [ ] Tested at **375px** (mobile)
@@ -16,8 +26,8 @@ Before marking any feature done, verify every item below.
 - [ ] Layout does not overflow or collapse at any breakpoint
 
 ## State Handling
-- [ ] **Loading state** implemented — pulsing skeleton with `--surface` background and `--line` shimmer (per `DESIGN_SYSTEM.md §9.1`), no spinners
-- [ ] **Error / fallback state** implemented — displays "Unavailable" in `--tx3`, never blank space or raw error (per `DESIGN_SYSTEM.md §9.2`)
+- [ ] **Loading state** implemented as a skeleton that matches the shape of the content it replaces, no bare spinners (dark: `DESIGN_SYSTEM.md §9.1`; light: `surface-strong` shimmer blocks per `docs/design/DESIGN.md`)
+- [ ] **Error / fallback state** implemented: an explicit "unavailable" message, never blank space or a raw error (dark: `DESIGN_SYSTEM.md §9.2`)
 - [ ] **Empty state** implemented where applicable — contextual message, not blank
 
 ## Data Integrity
@@ -27,38 +37,31 @@ Before marking any feature done, verify every item below.
 
 ## Backend & Caching (FastAPI + Redis)
 - [ ] Every new API call has a Redis cache TTL explicitly set
-- [ ] Every new FastAPI endpoint returns a structured fallback response if the upstream source (yfinance, Alpha Vantage, CNN F&G, Finnhub, ApeWisdom, Google Trends, NewsAPI, FMP) is unavailable
-- [ ] Cache TTL is appropriate for the data freshness requirement (e.g. 60s for price data, 900s for home page aggregates)
+- [ ] Every new FastAPI endpoint returns a structured fallback response if the upstream source (SentimentAPI, yfinance, Alpha Vantage, CNN Fear & Greed, Finnhub, ApeWisdom, Google Trends) is unavailable
+- [ ] Cache TTL is appropriate for the data freshness requirement
+- [ ] New public routes are rate-limited (`services/ratelimit.py`), and error-ish 200 responses set `Cache-Control: no-store`
 
-## Design Conformance (`DESIGN_SYSTEM.md`)
-- [ ] Colours use design tokens (`--green`, `--red`, `--amber`, `--blue`, `--tx1`/`--tx2`/`--tx3`, `--bg`, `--surface`) — no hardcoded hex values
-- [ ] Surfaces follow token rules: `--bg` for page, `--surface` for cards, `--surface-2` for elevated elements
-- [ ] Borders use `--line` (card edges) or `--line-soft` (row dividers within cards)
-- [ ] Spacing follows the 4px base grid defined in `DESIGN_SYSTEM.md §4`
-- [ ] Hover states use `--surface-hov` overlay on clickable cards
-- [ ] Z-index values use tokens (`--z-base`, `--z-overlay`, `--z-nav`, `--z-modal`, `--z-toast`) — no hardcoded z-index numbers
+## Design Conformance
+- [ ] The change follows the design document for its surface (see the top of this file)
+- [ ] Colours come from that system's tokens — no new one-off hex values
+- [ ] Dark `AssetPage` only: surfaces use `--bg` (page), `--surface` (cards), `--surface-2` (elevated); borders use `--line` (card edges) or `--line-soft` (row dividers); clickable cards use the `--surface-hov` hover overlay
+- [ ] Spacing follows the scale of the relevant design document
 
 ## Typography
-- [ ] **Numbers** (prices, percentages, scores, volumes) use `IBM Plex Mono` (`font-family: var(--mono-num)`)
-- [ ] **Display headings** (hero, section titles) use `Instrument Serif` (`font-family: var(--serif)`)
-- [ ] **UI text** (labels, descriptions, body) uses `Geist` (`font-family: var(--sans)`)
-- [ ] **Code-style labels** (tags, badges, section headers) use `Geist Mono` (`font-family: var(--mono)`)
-- [ ] Font sizes and weights match the type scale in `DESIGN_SYSTEM.md §2`
+- [ ] Light pages: Inter for text, JetBrains Mono for every number (prices, percentages, scores, volumes)
+- [ ] Dark `AssetPage`: Geist (`var(--sans)`) for UI text; Geist Mono (`var(--mono)`) for numbers, tags, badges and section labels; `var(--serif)` for the display ticker
+- [ ] Font sizes and weights match the type scale of the relevant design document
 
-## SentientMarkets Score Display
-- [ ] Score uses the correct classification label:
-  - 0–20 → Bearish | 21–35 → Somewhat Bearish | 36–49 → Leaning Bearish
-  - 50 → Neutral
-  - 51–64 → Leaning Bullish | 65–79 → Somewhat Bullish | 80–100 → Bullish
-- [ ] Score label colour matches the sentiment:
-  - Bearish / Somewhat Bearish → `--red`
-  - Leaning Bearish / Neutral → `--amber`
-  - Leaning Bullish / Somewhat Bullish / Bullish → `--green`
-- [ ] Score value rendered in `IBM Plex Mono` (`--mono-num`)
+## Sentiment Score Display
+- [ ] Labels come from the backend, not from a frontend threshold table:
+  - v1 local scorer (`backend/app/services/scorer.py`): below 30 Bearish · 30–44 Leaning Bearish · 45–59 Neutral · 60–74 Leaning Bullish · 75 and above Bullish
+  - SentimentAPI pages: use the label and score the API returns (`docs/SENTIMENTAPI_CONTRACT.md`)
+- [ ] Sentiment green/red is used only for data, and matches the existing colour helper on that page
+- [ ] Score value rendered in the page's mono font
 
 ## Accessibility
-- [ ] All interactive elements have `:focus-visible` outline (`1px solid var(--tx2)`, `outline-offset: 2px`) — not relying on browser defaults
-- [ ] Buttons and cards have `:active` pressed state (`scale(0.97)` or `opacity: 0.8`)
+- [ ] All interactive elements have a visible `:focus-visible` state — not relying on browser defaults
+- [ ] Buttons and cards have an `:active` pressed state
 - [ ] Colour is not the only way to convey sentiment — text labels accompany green/red/amber indicators
 - [ ] Icon-only buttons have `aria-label`
 - [ ] Form inputs have `aria-label` or associated `<label>`
@@ -70,6 +73,5 @@ Before marking any feature done, verify every item below.
 
 ## Final Checks
 - [ ] No `console.log` or debug statements left in committed code
-- [ ] CSS Modules used for all new component styles — no inline styles, Tailwind, or global class leaks
-- [ ] New components follow the co-located file pattern (`ComponentName.tsx` + `ComponentName.module.css`)
-- [ ] Text inputs follow the base input pattern from `DESIGN_SYSTEM.md §6.1`
+- [ ] Styles follow the convention of the surrounding code (the codebase uses both Tailwind utilities and CSS modules) — no global class leaks
+- [ ] New components sit with the components of the page they belong to (`frontend/app/components/<page>/`)

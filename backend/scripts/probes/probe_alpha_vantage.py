@@ -5,13 +5,14 @@ import time
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+# Keys come from backend/.env (two levels up), wherever the probe is run from.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env"))
 
 API_KEY = os.getenv("ALPHA_VANTAGE_API_KEY")
 BASE_URL = "https://www.alphavantage.co/query"
 TICKER = "AAPL"
 
-OUTPUT_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "alpha_vantage_output.txt")
+OUTPUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output", "alpha_vantage_output.txt")
 
 # Redirect stdout to both terminal and file
 class Tee:
@@ -24,6 +25,7 @@ class Tee:
         for s in self.streams:
             s.flush()
 
+os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 _outfile = open(OUTPUT_PATH, "w")
 sys.stdout = Tee(sys.__stdout__, _outfile)
 

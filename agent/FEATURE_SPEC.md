@@ -22,33 +22,29 @@ List every new or modified component with its file path. Reference paths from th
 
 | Component | File Path | New / Modified |
 |-----------|-----------|----------------|
-| _Example: PriceChart_ | `frontend/app/stock/[ticker]/PriceChart.tsx` | Modified |
-| _Example: MoodCard_ | `frontend/app/MoodCard.tsx` | Modified |
+| _Example: QuoteBox_ | `frontend/app/components/stockpage/QuoteBox.tsx` | Modified |
+| _Example: MoodCard_ | `frontend/app/components/MoodCard.tsx` | Modified |
 
 ### Existing components to be aware of:
-- **Home page:** `frontend/app/page.tsx`
+- **Home page:** `frontend/app/page.tsx` (+ `HeroSearch.tsx`, `FadeIn.tsx`, `page.module.css`)
 - **Root layout:** `frontend/app/layout.tsx`
-- **Hero search:** `frontend/app/HeroSearch.tsx` (client component)
-- **Mood card:** `frontend/app/MoodCard.tsx`
-- **Fade-in wrapper:** `frontend/app/FadeIn.tsx`
-- **Shared asset page:** `frontend/app/components/AssetPage.tsx` (used by stock, crypto, ETF, forex, commodity, index routes)
-- **Stock detail page:** `frontend/app/stock/[ticker]/page.tsx`
-- **CountUp animation:** `frontend/app/stock/[ticker]/CountUp.tsx`
-- **Insight tabs:** `frontend/app/stock/[ticker]/InsightTabs.tsx`
-- **Nav search:** `frontend/app/stock/[ticker]/NavSearch.tsx`
-- **Price chart:** `frontend/app/stock/[ticker]/PriceChart.tsx`
-- **API layer:** `frontend/lib/api.ts` (`getSentiment`, `getHome`, `getHomeData`, `searchTickers`, `getMood`)
+- **Shared chrome:** `frontend/app/components/{Nav,Footer,TickerTape,Reveal,ScrollToTop}.tsx`
+- **Homepage sections:** `frontend/app/components/{MoodCard,MarketSnapshot,SocialFeed,HeartCanvas}.tsx`
+- **Light stock page (S&P 500, SentimentAPI):** `frontend/app/stock/[ticker]/page.tsx` → `frontend/app/components/stockpage/`
+- **S&P 500 breadth page:** `frontend/app/index/[ticker]/page.tsx` → `frontend/app/components/indexpage/`
+- **Screener:** `frontend/app/screener/` → `frontend/app/components/screenerpage/`
+- **Dark asset page (v1 scorer):** `frontend/app/components/AssetPage.tsx`, with its pieces in `frontend/app/components/stock/` (`CountUp`, `InsightTabs`, `NavSearch`, `PriceChart`)
+- **API layer:** `frontend/lib/api.ts` (typed backend client)
 
-### Asset type routes (all reuse `AssetPage.tsx`):
-- `/stock/[ticker]`, `/crypto/[ticker]`, `/etf/[ticker]`, `/forex/[ticker]`, `/commodity/[ticker]`, `/index/[ticker]`
+### Routes:
+- Light, SentimentAPI-backed: `/stock/[ticker]`, `/index/sp500`, `/screener`
+- Dark `AssetPage`: `/etf/[ticker]`, `/crypto/[ticker]`, `/commodity/[ticker]`, `/forex/[ticker]`
 
-### CSS Modules:
-- `frontend/app/globals.css` — design tokens and global styles
+### Styles:
+- `frontend/app/globals.css` — dark design tokens and global styles
 - `frontend/app/page.module.css` — home page
-- `frontend/app/MoodCard.module.css` — mood card
-- `frontend/app/stock/[ticker]/page.module.css` — asset detail page
-- `frontend/app/stock/[ticker]/loading.module.css` — loading skeleton
-- `frontend/app/stock/[ticker]/PriceChart.module.css` — chart wrapper
+- `frontend/app/components/AssetPage.module.css` — dark asset page
+- `frontend/app/components/{stockpage,indexpage,screenerpage}/*.module.css` — light pages (alongside Tailwind utilities)
 
 ## Data Sources
 
@@ -57,13 +53,12 @@ Specify which of SentientMarkets' data sources this feature requires:
 | Source | What it provides | FastAPI endpoint |
 |--------|-----------------|------------------|
 | **yfinance** | Price data, fundamentals, 52-week range, volume | `/api/sentiment/{ticker}` |
-| **Alpha Vantage** | Technical indicators (RSI, SMA, EMA) | `/api/sentiment/{ticker}` |
+| **Alpha Vantage** | News sentiment, RSI | `/api/sentiment/{ticker}` |
 | **CNN Fear & Greed** | Market-wide fear/greed index | `/api/home` |
-| **Finnhub** | Analyst ratings, MSPR, insider sentiment, news | `/api/sentiment/{ticker}` |
+| **Finnhub** | Insider sentiment (MSPR), earnings, company news | `/api/sentiment/{ticker}`, `/api/v2/stock/{ticker}/news` |
 | **ApeWisdom** | Reddit trending tickers, mention counts | `/api/home` |
 | **Google Trends** | Search interest over time for tickers | `/api/sentiment/{ticker}` |
-| **NewsAPI** | Headline news, article sentiment | `/api/sentiment/{ticker}` |
-| **FMP (Financial Modeling Prep)** | Company profiles, financial statements | `/api/sentiment/{ticker}` |
+| **SentimentAPI** (external, proxied) | S&P 500 scores, channels, history, market overview | `/api/v2/stock/{ticker}`, `/api/v2/market/*` |
 
 > Delete rows that don't apply. Add any new endpoints needed.
 
@@ -77,24 +72,27 @@ Every component must account for all four states:
 
 | State | Behaviour |
 |-------|-----------|
-| **Default** | Data loaded successfully; render normally using design tokens from `DESIGN_SYSTEM.md` |
-| **Loading (skeleton)** | Show pulsing skeleton placeholder (`--surface` background, `--line` shimmer). No spinners. Follow `DESIGN_SYSTEM.md §9.1`. |
-| **Error / Fallback** | Display "Unavailable" label in `--tx3` colour. Never show a blank space, raw error, or broken layout. Follow `DESIGN_SYSTEM.md §9.2`. |
+| **Default** | Data loaded successfully; render normally using the tokens of the relevant design document: `docs/design/DESIGN.md` for light pages, `agent/DESIGN_SYSTEM.md` for the dark `AssetPage` |
+| **Loading (skeleton)** | Show a skeleton placeholder that matches the shape of the content. No bare spinners. Dark `AssetPage`: follow `agent/DESIGN_SYSTEM.md §9.1`. |
+| **Error / Fallback** | Display an explicit "unavailable" message. Never show a blank space, raw error, or broken layout. Dark `AssetPage`: follow `agent/DESIGN_SYSTEM.md §9.2`. |
 | **Empty** | Data returned but set is empty (e.g. no news articles). Show contextual empty message (e.g. "No recent news for TICKER"). |
 
 ## SentientMarkets Score Display (if applicable)
 
-If this feature displays a SentientMarkets Score, it must use the correct classification and colour:
+If this feature displays a score, take the label from the backend rather than re-deriving it in the frontend.
 
-| Score Range | Label | Colour Token |
-|-------------|-------|--------------|
-| 0–20 | Bearish | `--red` |
-| 21–35 | Somewhat Bearish | `--red` |
-| 36–49 | Leaning Bearish | `--amber` |
-| 50 | Neutral | `--amber` |
-| 51–64 | Leaning Bullish | `--green` |
-| 65–79 | Somewhat Bullish | `--green` |
-| 80–100 | Bullish | `--green` |
+v1 local scorer (`backend/app/services/scorer.py`):
+
+| Score Range | Label |
+|-------------|-------|
+| below 30 | Bearish |
+| 30–44 | Leaning Bearish |
+| 45–59 | Neutral |
+| 60–74 | Leaning Bullish |
+| 75–100 | Bullish |
+
+SentimentAPI-backed pages use the score and label the API returns (`docs/SENTIMENTAPI_CONTRACT.md`).
+Use the existing colour helper of the page you are working on; sentiment green/red is for data only.
 
 ## Acceptance Criteria
 
@@ -104,13 +102,13 @@ If this feature displays a SentientMarkets Score, it must use the correct classi
 4. Error/fallback state shows "Unavailable" — never a blank space or raw error
 5. All new API calls go through a FastAPI endpoint with a defined Redis cache TTL
 6. FastAPI endpoint returns a structured fallback response if the upstream source is unavailable
-7. All numeric values rendered in `IBM Plex Mono` (`--mono-num`)
-8. Display headings use `Instrument Serif` (`--serif`); UI text uses `Geist` / `Geist Mono` (`--sans` / `--mono`)
-9. Colours, spacing, and component styles conform to `DESIGN_SYSTEM.md`
+7. All numeric values rendered in the surface's mono font (JetBrains Mono on light pages; Geist Mono, `--mono`, on the dark `AssetPage`)
+8. Text fonts match the surface (Inter on light pages; Geist, `--sans`, on the dark `AssetPage`)
+9. Colours, spacing, and component styles conform to the relevant design document (`docs/design/DESIGN.md`, or `agent/DESIGN_SYSTEM.md` for the dark `AssetPage`)
 10. Sentiment indicators use both colour and text label — colour alone is insufficient
 11. All interactive elements have `:focus-visible` and `:active` states
 12. `npm run build` completes with zero errors
-13. No TypeScript errors (`tsc --noEmit` passes)
+13. No TypeScript errors (`npx tsc --noEmit` passes) and `npm run lint` is clean
 14. No existing routes return 404 or throw console errors after this change
 15. _(Add feature-specific criteria here)_
 
