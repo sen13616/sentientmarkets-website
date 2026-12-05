@@ -28,7 +28,7 @@ export default function NotCoveredPage({
       <div className={s.wrap}>
         <div className={s.nfBlock}>
           <div className={`${s.pill} ${s.mono}`}>{ticker}</div>
-          {/* Two-tone display copy (DESIGN.md): grey setup, ink payoff. */}
+          {/* Two-tone display copy (docs/design/DESIGN.md): grey setup, ink payoff. */}
           <h1 className={s.nfTitle}>
             <span className={s.nfSetup}>
               {notCovered ? 'Sorry — we don’t have this one.' : 'Scores are taking a breather.'}

@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 
-/* Standard DESIGN.md §6 entrance: fade + rise + deblur, fired once on first
+/* Standard docs/design/DESIGN.md §6 entrance: fade + rise + deblur, fired once on first
    scroll into view. Every property set in `initial` is reset in `whileInView`. */
 export default function Reveal({
   children,

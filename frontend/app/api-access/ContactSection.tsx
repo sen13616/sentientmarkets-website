@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Contact form → POST {API_URL}/api/contact (APIACESSPAGE.md §3.3). The
+ * Contact form → POST {API_URL}/api/contact (docs/specs/API_ACCESS_PAGE.md §3.3). The
  * hidden `website` field is a honeypot: bots that fill it get a silent
  * success server-side and no email is sent. Always submitted as-is.
  */

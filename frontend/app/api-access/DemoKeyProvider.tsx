@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Owns the demo-key state machine for /api-access (APIACESSPAGE.md §5.2).
+ * Owns the demo-key state machine for /api-access (docs/specs/API_ACCESS_PAGE.md §5.2).
  *
  * One key per browser, reused across reloads (§1.1): the key lives in
  * localStorage and a fresh mint happens only when the browser holds none —

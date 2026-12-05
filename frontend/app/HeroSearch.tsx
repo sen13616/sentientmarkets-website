@@ -112,8 +112,8 @@ export default function HeroSearch({ onFocusModeChange }: HeroSearchProps) {
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
-  const hoverTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const previewCache = useRef<Map<string, SentimentPreview>>(new Map());
   // Mirrors previewTicker so async preview fetches can check the latest
   // hovered ticker without calling setPreview inside a state updater

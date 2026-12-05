@@ -14,7 +14,7 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-// Homepage redesign fonts (NEW_DESIGN.md). Exposed as CSS variables only —
+// Homepage redesign fonts (docs/design/DESIGN.md). Exposed as CSS variables only —
 // they are NOT applied as a default here, so every non-homepage route keeps
 // Geist. The homepage wrapper (see page.module.css `.home`) opts in via
 // --font-inter / --font-jetbrains-mono.

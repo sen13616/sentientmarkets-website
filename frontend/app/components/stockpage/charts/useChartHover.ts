@@ -19,7 +19,7 @@ export default function useChartHover({
   xs,
   viewBoxWidth,
 }: {
-  svgRef: RefObject<SVGSVGElement>;
+  svgRef: RefObject<SVGSVGElement | null>;
   xs: { i: number; x: number }[];
   viewBoxWidth: number;
 }) {

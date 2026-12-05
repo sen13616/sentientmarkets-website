@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type JSX } from 'react';
 import { motion } from 'framer-motion';
 import { HistoryPayload } from '../types';
 import { CHANNEL_ORDER, stackContributions, fmtPointDate, fmtShortDate } from '@/lib/stockMath';

@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from 'next/server';
    The /index and /stock segments have loading.tsx boundaries, so Next
    commits a 200 and streams before page code runs — permanentRedirect()/
    notFound() inside those pages become client-side navigations, not real
-   HTTP statuses. Middleware runs before rendering, so the alias redirects
+   HTTP statuses. The proxy (proxy.ts, formerly middleware) runs before rendering, so the alias redirects
    are true 308s and removed index pages are true 404s. page.tsx keeps the
    same guards for client-side navigations. */
 
@@ -14,7 +14,7 @@ const SP500_ALIASES = new Set(['^GSPC', 'GSPC', 'SPX', '^SPX', 'SP500', 'SPY']);
 // ^DJI, QQQ, DIA…) keep falling through to the dark AssetPage fallback.
 const STOCK_SP500_ALIASES = new Set(['SPY', '^GSPC', 'GSPC', 'SPX', '^SPX']);
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const [, segment, rawParam] = pathname.split('/');
   if (!rawParam) return NextResponse.next();
