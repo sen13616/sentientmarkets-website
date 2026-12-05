@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
+import { API_URL } from '@/lib/api';
 import styles from './page.module.css';
 
 interface PriceChartProps {
@@ -228,7 +229,7 @@ export default function PriceChart({
     setLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/price-history/${ticker}?period=${period}`
+        `${API_URL}/api/price-history/${ticker}?period=${period}`
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
