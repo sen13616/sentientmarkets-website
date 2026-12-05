@@ -5,11 +5,7 @@ import Link from 'next/link';
 /* Light error state matching the new stock page. Note: ticker-not-found and
    sentiment-service-down both fall back to the dark AssetPage in page.tsx —
    this boundary only fires on unexpected render/runtime throws. */
-export default function Error({
-  error,
-}: {
-  error: Error & { digest?: string };
-}) {
+export default function Error() {
   return (
     <div
       className="home-light"

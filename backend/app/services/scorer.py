@@ -14,7 +14,6 @@ from datetime import datetime, timezone
 
 from app.services.anthropic_client import get_anthropic
 
-from app.config import settings
 
 logger = logging.getLogger(__name__)
 

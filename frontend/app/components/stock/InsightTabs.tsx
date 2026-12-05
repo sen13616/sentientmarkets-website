@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import styles from './page.module.css';
 
@@ -23,6 +23,10 @@ type TabKey = typeof TABS[number]['key'];
 
 function TypewriterText({ text, animate, onDone }: { text: string; animate: boolean; onDone?: () => void }) {
   const [displayed, setDisplayed] = useState(animate ? '' : text);
+  // Keep the latest onDone without restarting the animation when the parent
+  // passes a new inline callback on each render.
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
     if (!animate) {
@@ -37,7 +41,7 @@ function TypewriterText({ text, animate, onDone }: { text: string; animate: bool
       if (i >= text.length) {
         setDisplayed(text);
         clearInterval(timer);
-        onDone?.();
+        onDoneRef.current?.();
       }
     }, 18);
     return () => clearInterval(timer);

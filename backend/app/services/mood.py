@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 
 from app.services.anthropic_client import get_anthropic
 
-from app.config import settings
 from app.services.cache import get_cached, set_cached
 from app.services.sources.yfinance import get_yfinance_data
 from app.services.sources.fear_greed import get_fear_greed_data

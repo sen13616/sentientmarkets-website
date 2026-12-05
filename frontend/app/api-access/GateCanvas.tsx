@@ -227,8 +227,7 @@ export default function GateCanvas() {
       if (q.x > W + 8) respawn(q);
     }
 
-    function drawFrame(now: number) {
-      const t = (now - t0) / 1000;
+    function drawFrame() {
       ctx!.clearRect(0, 0, W, H);
       const inZone = 0.14 * W;  // positional fade-in across the entry zone
       const outZone = 0.08 * W; // and fade-out approaching the right edge
@@ -266,7 +265,7 @@ export default function GateCanvas() {
       last = now;
       const t = (now - t0) / 1000;
       for (const q of dots) step(t, dt, q);
-      drawFrame(now);
+      drawFrame();
       raf = requestAnimationFrame(frame);
     }
     function start() {
@@ -284,7 +283,7 @@ export default function GateCanvas() {
     let started = resize();
     if (started) {
       initialFill();
-      if (reduce) drawFrame(performance.now());
+      if (reduce) drawFrame();
       else if (visible) start();
     }
     function onResize() {
@@ -299,7 +298,7 @@ export default function GateCanvas() {
         initialFill();
         started = true;
       }
-      if (reduce) drawFrame(performance.now());
+      if (reduce) drawFrame();
       else if (visible) start();
     }
     // Observe the element, not the window: the hero reflows without a window
