@@ -152,6 +152,7 @@ frontend/                    Next.js 16 (App Router, TypeScript, Tailwind + CSS 
     components/              shared/ (Nav, Footer, …), home/, charts/, assetpage/ (dark AssetPage),
                              stockpage/, indexpage/, screenerpage/
   lib/api.ts                 typed backend client
+  lib/types.ts               response types for every backend route
   proxy.ts                   S&P 500 alias 308s, removed-index 404s
 docs/
   SENTIMENTAPI_CONTRACT.md   SentimentAPI contract
@@ -255,6 +256,7 @@ npm install
 cp .env.local.example .env.local
 npm run dev          # http://localhost:3000
 npm run lint         # ESLint CLI
+npm run check        # tsc --noEmit + ESLint (what CI runs; next build no longer lints)
 ```
 
 Environment variables: copy `frontend/.env.local.example` to

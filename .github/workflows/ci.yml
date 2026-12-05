@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A newer push to the same PR/branch supersedes the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (types, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # `next build` no longer runs ESLint (Next 16), so this step is the
+      # only place type and lint errors fail the pipeline.
+      - run: npm run check
+      # No env needed: NEXT_PUBLIC_API_URL falls back to localhost in
+      # lib/api.ts and no page fetches from the backend at build time.
+      - run: npm run build
+
+  backend:
+    name: Backend (tests, dependency audit)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      # The suite needs no Redis and no API keys: the cache helpers degrade
+      # to a miss when Redis is unreachable and every external call is mocked.
+      - run: python -m pytest tests/ -q
+      - run: pip-audit -r requirements.txt
