@@ -6,10 +6,10 @@ import { HistoryPayload, PricePoint } from '../types';
 import { buildLinePath, fmtPointDate, fmtShortDate } from '@/lib/stockMath';
 import { labelIndices, makeScale, yDomain } from './chartUtils';
 import GapBands from './GapBands';
-import ChartTooltip from './ChartTooltip';
+import ChartTooltip from '@/app/components/charts/ChartTooltip';
 import useChartHover from './useChartHover';
-import useCompactChart from './useCompactChart';
-import useDrawIn from './useDrawIn';
+import useCompactChart from '@/app/components/charts/useCompactChart';
+import useDrawIn from '@/app/components/charts/useDrawIn';
 import css from '../stockpage.module.css';
 
 // PR reserves room so the final centered x tick and the endpoint value label
@@ -219,6 +219,7 @@ export default function HistoryChart({
       </svg>
       {hover && hoverPoint && (
         <ChartTooltip
+          styles={css}
           xFrac={hover.x / W}
           title={fmtPointDate(hoverPoint.t, history.interval)}
           rows={[

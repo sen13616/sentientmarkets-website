@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_URL, getSentiment, getHomeData } from '@/lib/api';
 import { getAssetUrl, navigateToTicker as resolveTicker } from '@/lib/navigation';
-import styles from './page.module.css';
+import styles from '@/app/page.module.css';
 
 interface SearchResult {
   ticker: string;

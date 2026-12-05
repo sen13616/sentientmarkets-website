@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import CountUp from '@/app/components/stock/CountUp';
+import CountUp from '@/app/components/shared/CountUp';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import { getHomeData } from '@/lib/api';
 

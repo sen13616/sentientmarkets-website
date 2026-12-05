@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Nav from '../Nav';
-import Footer from '../Footer';
-import Reveal from '../Reveal';
+import Nav from '../shared/Nav';
+import Footer from '../shared/Footer';
+import Reveal from '../shared/Reveal';
 import StockHeader from './StockHeader';
 import ContextStrip from './ContextStrip';
 import AttributionCard from './AttributionCard';

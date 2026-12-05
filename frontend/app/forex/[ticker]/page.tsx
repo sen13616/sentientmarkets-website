@@ -1,4 +1,4 @@
-import AssetPage from '@/app/components/AssetPage';
+import AssetPage from '@/app/components/assetpage/AssetPage';
 
 type Props = { params: Promise<{ ticker: string }> };
 

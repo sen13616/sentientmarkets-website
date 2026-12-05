@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { API_URL } from '@/lib/api';
-import styles from './page.module.css';
+import styles from './widgets.module.css';
 
 interface InsightTabsProps {
   summary: string | null;

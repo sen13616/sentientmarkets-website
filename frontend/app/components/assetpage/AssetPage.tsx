@@ -1,13 +1,13 @@
 import { getSentiment } from '@/lib/api';
 import { timeAgo } from '@/lib/format';
-import styles from '@/app/components/AssetPage.module.css';
+import styles from '@/app/components/assetpage/AssetPage.module.css';
 import Link from 'next/link';
-import Footer from '@/app/components/Footer';
-import NavSearch from '@/app/components/stock/NavSearch';
-import InsightTabs from '@/app/components/stock/InsightTabs';
-import PriceChart from '@/app/components/stock/PriceChart';
-import FadeIn from '@/app/FadeIn';
-import CountUp from '@/app/components/stock/CountUp';
+import Footer from '@/app/components/shared/Footer';
+import NavSearch from '@/app/components/shared/NavSearch';
+import InsightTabs from '@/app/components/assetpage/InsightTabs';
+import PriceChart from '@/app/components/assetpage/PriceChart';
+import FadeIn from '@/app/components/shared/FadeIn';
+import CountUp from '@/app/components/shared/CountUp';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

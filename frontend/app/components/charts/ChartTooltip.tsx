@@ -1,7 +1,6 @@
 'use client';
 
 import { CSSProperties } from 'react';
-import s from '../indexpage.module.css';
 
 export type TooltipRow = {
   swatch?: string;
@@ -10,18 +9,25 @@ export type TooltipRow = {
   valueClass?: string;
 };
 
+/* The `.tip*` rules live in each page's own CSS module (identical copies in
+   indexpage.module.css and stockpage.module.css), next to the `.pos`/`.neg`
+   classes callers pass as `valueClass` — so the page hands its module in. */
+type TooltipStyles = { readonly [key: string]: string };
+
 /* HTML tooltip overlay (real typography — SVG text would scale with the
    viewBox and become unreadable at narrow widths). Positioned inside the
    `.chartWrap` relative wrapper via viewBox FRACTIONS so it stays correct
-   through resizes. Flips sides past the horizontal midpoint. Optional
-   `yFrac` pins it near the hovered row (tall charts like the sector bars);
-   omitted → the CSS default top: 8px. */
+   through resizes. Flips sides past the horizontal midpoint so it never
+   overflows the card. Optional `yFrac` pins it near the hovered row (tall
+   charts like the sector bars); omitted → the CSS default top: 8px. */
 export default function ChartTooltip({
+  styles: s,
   xFrac,
   yFrac,
   title,
   rows,
 }: {
+  styles: TooltipStyles;
   xFrac: number;
   yFrac?: number;
   title: string;

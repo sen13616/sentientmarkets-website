@@ -1,8 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import Nav from '../Nav';
-import Footer from '../Footer';
+import Nav from '../shared/Nav';
+import Footer from '../shared/Footer';
 import s from './screenerpage.module.css';
 
 /* Light unavailable state — "building" right after a deploy (first sweep

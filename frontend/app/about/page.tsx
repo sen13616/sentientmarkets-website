@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import styles from '../page.module.css';
-import Nav from '../components/Nav';
-import Footer from '../components/Footer';
-import Reveal from '../components/Reveal';
+import Nav from '../components/shared/Nav';
+import Footer from '../components/shared/Footer';
+import Reveal from '../components/shared/Reveal';
 
 export const metadata = {
   title: 'About — SentientMarkets',

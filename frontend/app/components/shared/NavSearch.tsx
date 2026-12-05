@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
-import styles from '../AssetPage.module.css';
+import styles from '@/app/components/assetpage/AssetPage.module.css';
 import { navigateToTicker } from '@/lib/navigation';
 
 export default function NavSearch() {

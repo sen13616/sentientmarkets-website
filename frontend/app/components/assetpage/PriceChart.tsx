@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { API_URL } from '@/lib/api';
-import styles from './page.module.css';
+import styles from './widgets.module.css';
 
 interface PriceChartProps {
   ticker: string;

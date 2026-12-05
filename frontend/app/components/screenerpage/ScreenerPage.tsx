@@ -3,9 +3,9 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown } from 'lucide-react';
-import Nav from '../Nav';
-import Footer from '../Footer';
-import Reveal from '../Reveal';
+import Nav from '../shared/Nav';
+import Footer from '../shared/Footer';
+import Reveal from '../shared/Reveal';
 import FilterRail from './FilterRail';
 import ResultsTable, { SortDir, SortKey } from './ResultsTable';
 import {

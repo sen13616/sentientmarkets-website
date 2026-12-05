@@ -3,14 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import Nav from './components/Nav';
-import Footer from './components/Footer';
-import HeroSearch from './HeroSearch';
-import MoodCard from './components/MoodCard';
-import MarketSnapshot from './components/MarketSnapshot';
-import SocialFeed from './components/SocialFeed';
-import TickerTape, { type TapeItem } from './components/TickerTape';
-import HeartCanvas from './components/HeartCanvas';
+import Nav from './components/shared/Nav';
+import Footer from './components/shared/Footer';
+import HeroSearch from './components/home/HeroSearch';
+import MoodCard from './components/home/MoodCard';
+import MarketSnapshot from './components/home/MarketSnapshot';
+import SocialFeed from './components/home/SocialFeed';
+import TickerTape, { type TapeItem } from './components/shared/TickerTape';
+import HeartCanvas from './components/home/HeartCanvas';
 import { getHomeData, getStockQuoteV2 } from '@/lib/api';
 import styles from './page.module.css';
 
