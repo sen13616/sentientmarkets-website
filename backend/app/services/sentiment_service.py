@@ -1,4 +1,10 @@
 """
+Engine: v1 (local scorer). Orchestrates the whole v1 pipeline:
+yfinance existence check -> aggregator.gather_signals -> scorer.score_sentiment
+-> price history. Despite the similar name it has nothing to do with
+sentiment_api.py (the v2 SentimentAPI client); the only thing v2 borrows from
+here is the TICKER_RE validator.
+
 Builds the full v1 sentiment payload for a ticker. Extracted from
 routes/sentiment.py so the sentiment route and deep-analysis share one
 builder (and one cache key, sentiment:{TICKER}).

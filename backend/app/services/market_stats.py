@@ -1,4 +1,6 @@
 """
+Engine: v2 (external SentimentAPI proxy). Derived stats for routes/market_v2.py.
+
 Pure derived statistics over the market-overview payload (mirrors the
 sentiment_stats.py pattern). No I/O — every function takes already-fetched
 values and returns plain data, so this module is unit-testable.

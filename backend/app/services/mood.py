@@ -1,4 +1,8 @@
 """
+Engine: neither scorer — homepage market mood. Reads macro signals from the
+v1 data sources (services/sources/*) plus the v2 SentimentAPI market overview
+(sentiment_api.get_overview) and asks Claude for one mood word.
+
 Market Mood Service
 Fetches macro signals every 60 minutes and uses Claude to generate
 a single emotional state word describing the overall market mood.

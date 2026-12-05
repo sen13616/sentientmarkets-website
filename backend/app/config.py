@@ -1,10 +1,12 @@
-from pydantic_settings import BaseSettings
-from dotenv import load_dotenv
-
-load_dotenv()
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    # pydantic-settings reads backend/.env itself (path is relative to the
+    # working directory uvicorn is started from). Nothing in the app reads
+    # os.environ directly, so no separate load_dotenv() call is needed.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     ALPHA_VANTAGE_API_KEY: str = ""
     FINNHUB_API_KEY: str = ""
     ANTHROPIC_API_KEY: str = ""
@@ -25,10 +27,6 @@ class Settings(BaseSettings):
     # "https://themarketmood.ai,https://www.themarketmood.ai"
     # Leave empty to use the default deployed origin list below.
     CORS_ORIGINS: str = ""
-
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
 
     def get_cors_origins(self) -> list[str]:
         """Static allowed origins (env override or the deployed defaults).

@@ -1,8 +1,14 @@
 """
+Engine: v1 (local scorer). Signal fan-out for /api/sentiment/{ticker}.
+
 Collects signals from all data sources concurrently and assembles them into
-a single signals dictionary that is passed to the scorer. Alpha Vantage runs
-after the first group completes due to its strict per-second rate limit.
+a single signals dictionary that is passed to the scorer (services/scorer.py).
 Sources are filtered based on asset type to avoid wasted API calls.
+
+Alpha Vantage runs in the same concurrent group as the other sources: its
+rate limit is per API key and no other source calls it, so waiting for the
+slower sources (Google Trends takes ~5 s) before starting it only added
+latency without reducing the number or rate of Alpha Vantage requests.
 """
 import asyncio
 import logging
@@ -52,29 +58,23 @@ async def gather_signals(ticker: str, yfinance_data: dict | None = None) -> dict
     if asset_type != 'forex':
         tasks['google_trends'] = get_google_trends_data(ticker)
 
-    # Step 3 — run all selected tasks concurrently
-    if tasks:
-        results = await asyncio.gather(*tasks.values(), return_exceptions=True)
-        task_results = {}
-        for key, result in zip(tasks.keys(), results):
-            if isinstance(result, Exception):
-                logger.warning("%s failed for %s: %s", key, ticker, result)
-                task_results[key] = {}
-            else:
-                task_results[key] = result
-    else:
-        task_results = {}
+    # Alpha Vantage — every asset type (news sentiment + RSI)
+    tasks['alpha_vantage'] = get_alpha_vantage_data(ticker)
 
-    # Step 4 — Alpha Vantage always runs sequentially after (rate limit)
-    try:
-        alpha_vantage_data = await get_alpha_vantage_data(ticker)
-    except Exception as exc:
-        logger.warning("alpha_vantage failed for %s: %s", ticker, exc)
-        alpha_vantage_data = {}
+    # Step 3 — run all selected tasks concurrently. A failing source degrades
+    # to an empty dict; it never fails the whole request.
+    results = await asyncio.gather(*tasks.values(), return_exceptions=True)
+    task_results = {}
+    for key, result in zip(tasks.keys(), results):
+        if isinstance(result, Exception):
+            logger.warning("%s failed for %s: %s", key, ticker, result)
+            task_results[key] = {}
+        else:
+            task_results[key] = result
 
     logger.info("Signals gathered for %s", ticker)
 
-    # Step 5 — assemble signals
+    # Step 4 — assemble signals
     return {
         "ticker":        ticker,
         "asset_type":    asset_type,
@@ -84,5 +84,5 @@ async def gather_signals(ticker: str, yfinance_data: dict | None = None) -> dict
         "apewisdom":     task_results.get('apewisdom', {}),
         "finnhub":       task_results.get('finnhub', {}),
         "google_trends": task_results.get('google_trends', {}),
-        "alpha_vantage": alpha_vantage_data,
+        "alpha_vantage": task_results.get('alpha_vantage', {}),
     }
