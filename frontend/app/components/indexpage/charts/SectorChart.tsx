@@ -3,9 +3,9 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { SectorRow } from '../types';
-import ChartTooltip from './ChartTooltip';
-import useCompactChart from './useCompactChart';
-import useDrawIn from './useDrawIn';
+import ChartTooltip from '@/app/components/charts/ChartTooltip';
+import useCompactChart from '@/app/components/charts/useCompactChart';
+import useDrawIn from '@/app/components/charts/useDrawIn';
 import s from '../indexpage.module.css';
 
 // LABEL_R: sector names, right-aligned into a fixed gutter. PLOT_L: plot
@@ -198,6 +198,7 @@ export default function SectorChart({
     </svg>
     {hr && hover !== null && (
       <ChartTooltip
+        styles={s}
         xFrac={xAt(hr.average_score) / W}
         yFrac={(TOP + hover * ROW_H) / H}
         title={hr.sector ?? '—'}

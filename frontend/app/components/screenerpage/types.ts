@@ -1,4 +1,9 @@
-export type Channel = 'market' | 'narrative' | 'influencer' | 'macro';
+/* API response shapes live in lib/types.ts; re-exported here so the
+   screenerpage components keep one import site. Everything else in this
+   file is view-model state (filters, presets, palette). */
+import type { Channel, SpreadClass } from '@/lib/types';
+
+export type { Channel, SpreadClass, ScreenerRow, ScreenerPayload } from '@/lib/types';
 
 export const CHANNELS: Channel[] = ['market', 'narrative', 'influencer', 'macro'];
 
@@ -16,33 +21,6 @@ export const CHANNEL_LABELS: Record<Channel, string> = {
   narrative: 'Narrative',
   influencer: 'Influencer',
   macro: 'Macro',
-};
-
-export type SpreadClass = 'tight' | 'moderate' | 'wide';
-
-export type ScreenerRow = {
-  ticker: string;
-  name: string | null;
-  sector: string | null;
-  score: number;
-  change_1d: number | null;
-  percentile: number | null;
-  confidence: number | null;
-  sub: Record<Channel, number | null>;
-  spread: number | null;
-  spread_class: SpreadClass | null;
-  rank: number | null;
-  sector_size: number | null;
-  missing_layers: string[];
-  cold_start: boolean;
-  stale: boolean;
-};
-
-export type ScreenerPayload = {
-  generated_at: string;
-  tick_timestamp: string | null;
-  universe_scored: number;
-  rows: ScreenerRow[];
 };
 
 export type Range = [number, number];

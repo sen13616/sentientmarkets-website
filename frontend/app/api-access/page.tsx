@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import styles from '../page.module.css';
-import Nav from '../components/Nav';
-import Reveal from '../components/Reveal';
+import Nav from '../components/shared/Nav';
+import Reveal from '../components/shared/Reveal';
 import DemoKeyProvider from './DemoKeyProvider';
 import DemoKeyCard from './DemoKeyCard';
 import GateCanvas from './GateCanvas';
@@ -13,7 +13,7 @@ export const metadata = {
   title: 'API Access — SentientMarkets',
 };
 
-// Gate (APIACESSPAGE.md §2): the demo-key flow stays behind this flag until
+// Gate (docs/specs/API_ACCESS_PAGE.md §2): the demo-key flow stays behind this flag until
 // rate limiting, storage remediation, and the cleanup job are all verified.
 // Flipping live is an env change + redeploy, never a code change.
 const LIVE = process.env.NEXT_PUBLIC_API_ACCESS_LIVE === 'true';

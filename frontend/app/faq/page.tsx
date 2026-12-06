@@ -1,7 +1,7 @@
 import FaqAccordion from './FaqAccordion';
 import styles from '../page.module.css';
-import Nav from '../components/Nav';
-import Footer from '../components/Footer';
+import Nav from '../components/shared/Nav';
+import Footer from '../components/shared/Footer';
 
 export const metadata = {
   title: 'FAQ — SentientMarkets',

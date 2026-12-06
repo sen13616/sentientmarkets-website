@@ -1,8 +1,27 @@
 # SentientMarkets — Design System
 
 > **Version:** 1.0.0 · **Locked:** 2026-04-11
-> **Source of truth** for all frontend styling. Do not deviate without updating this document.
-> Reference mockups: `design/homepage-mockup.html`, `design/stock-detail-mockup.html`
+>
+> **Scope (updated 2026-12-05): the v1 dark theme only.** This is no longer the source of
+> truth for all frontend styling. The light design that shipped for the homepage, the
+> S&P 500 stock page, the index page, the screener and the content pages is specified in
+> [`docs/design/DESIGN.md`](../docs/design/DESIGN.md), which wins wherever the two disagree.
+>
+> What this document still describes is the dark `AssetPage`
+> (`frontend/app/components/assetpage/AssetPage.tsx` + `AssetPage.module.css`) behind the
+> `/etf`, `/crypto`, `/commodity` and `/forex` routes: the token names in §1, the stock
+> header, gauge, chart, AI insights, signal pillars and group rows (§6.10–6.15) and the
+> data visualisations in §7. Treat it as a structural reference and read the values from
+> the code, because the implementation has drifted:
+>
+> - Token **values** differ: `globals.css` uses a neutral near-black palette
+>   (`--bg: #0A0A0B`, `--green: #22C55E`, ...) and not the blue-black one in §1.
+> - `--mono-num` and the `--z-*` tokens were never added. Numbers use `--mono`
+>   (Geist Mono) and z-index values are literals.
+> - `--serif` is a Georgia stack. Instrument Serif and IBM Plex Mono are not loaded.
+> - The homepage sections (§6.2 Hero, §6.5–6.9, and the homepage skeleton and error
+>   states in §9) describe the old dark homepage, which the light design replaced.
+> - The reference mockups (`design/*.html`) are not in this repo.
 
 ---
 

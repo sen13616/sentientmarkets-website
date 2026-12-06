@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import Nav from '../Nav';
-import Footer from '../Footer';
+import Nav from '../shared/Nav';
+import Footer from '../shared/Footer';
 import s from './stockpage.module.css';
 
 /* Light replacement for the old dark AssetPage fallback.
@@ -28,7 +28,7 @@ export default function NotCoveredPage({
       <div className={s.wrap}>
         <div className={s.nfBlock}>
           <div className={`${s.pill} ${s.mono}`}>{ticker}</div>
-          {/* Two-tone display copy (DESIGN.md): grey setup, ink payoff. */}
+          {/* Two-tone display copy (docs/design/DESIGN.md): grey setup, ink payoff. */}
           <h1 className={s.nfTitle}>
             <span className={s.nfSetup}>
               {notCovered ? 'Sorry — we don’t have this one.' : 'Scores are taking a breather.'}

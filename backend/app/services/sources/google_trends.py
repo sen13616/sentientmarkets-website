@@ -10,7 +10,21 @@ from datetime import timedelta
 
 from pytrends.request import TrendReq
 
+from app.services.cache import get_cached, set_cached
+
 logger = logging.getLogger(__name__)
+
+# Google Trends is the slowest v1 source (~5 s: two round-trips plus a
+# deliberate 2 s pause between them to stay under Google's rate limit), and
+# the series it returns is daily, so it only changes once a day. Cache the
+# per-ticker result for longer than the 1 h sentiment payload so most
+# sentiment rebuilds skip the fetch entirely. Empty results (rate limited /
+# failed) are never cached.
+TRENDS_TTL = 6 * 3600
+
+
+def trends_key(ticker: str) -> str:
+    return f"trends:{ticker}"
 
 
 def _fetch_trends(ticker: str) -> dict:
@@ -82,11 +96,18 @@ def _fetch_trends(ticker: str) -> dict:
 
 async def get_google_trends_data(ticker: str) -> dict:
     """Fetch Google Trends search interest and rising related queries for
-    *ticker*. Runs the synchronous pytrends workflow in a thread to avoid
-    blocking the event loop. Returns an empty dict on any error or rate limit.
+    *ticker*. Served from Redis when cached (TRENDS_TTL); otherwise runs the
+    synchronous pytrends workflow in a thread to avoid blocking the event
+    loop. Returns an empty dict on any error or rate limit.
     """
     try:
-        return await asyncio.to_thread(_fetch_trends, ticker)
+        cached = await get_cached(trends_key(ticker))
+        if cached:
+            return cached
+        data = await asyncio.to_thread(_fetch_trends, ticker)
+        if data:
+            await set_cached(trends_key(ticker), data, TRENDS_TTL)
+        return data
     except Exception as exc:
         logger.warning("get_google_trends_data failed for %s: %s", ticker, exc)
         return {}

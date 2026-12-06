@@ -1,4 +1,8 @@
 """
+Engine: v1 (local scorer). Turns the signals gathered by aggregator.py into
+the score, sub-scores and Claude narrative served by /api/sentiment/{ticker}.
+Not used by the /api/v2/* routes (those scores come from SentimentAPI).
+
 Deterministic weighted scoring pipeline.
 
 Step 1 — compute a 0-100 sub-score for each of the 7 signals.
@@ -14,7 +18,6 @@ from datetime import datetime, timezone
 
 from app.services.anthropic_client import get_anthropic
 
-from app.config import settings
 
 logger = logging.getLogger(__name__)
 

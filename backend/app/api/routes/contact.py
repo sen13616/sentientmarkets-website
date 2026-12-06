@@ -1,5 +1,5 @@
 """
-POST /api/contact — the /api-access contact form (APIACESSPAGE.md §3.3).
+POST /api/contact — the /api-access contact form (docs/specs/API_ACCESS_PAGE.md §3.3).
 
 Sends the visitor's message to CONTACT_INBOX_EMAIL via Resend's REST API,
 with reply-to set to the submitter so the owner can answer directly. The

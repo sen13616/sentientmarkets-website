@@ -1,4 +1,6 @@
 """
+Engine: v2 (external SentimentAPI proxy). Derived stats for routes/stock_v2.py.
+
 Pure derived statistics over SentimentAPI history points. No I/O — every
 function takes already-fetched history entries (newest-first, as upstream
 serves them) and returns plain values, so this module is unit-testable.

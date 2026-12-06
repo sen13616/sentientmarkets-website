@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Inter, JetBrains_Mono } from "next/font/google";
-import ScrollToTop from "./components/ScrollToTop";
+import ScrollToTop from "./components/shared/ScrollToTop";
 import "./globals.css";
 
 const geistSans = localFont({
@@ -15,20 +14,22 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-// Homepage redesign fonts (NEW_DESIGN.md). Exposed as CSS variables only —
+// Homepage redesign fonts (docs/design/DESIGN.md). Exposed as CSS variables only —
 // they are NOT applied as a default here, so every non-homepage route keeps
 // Geist. The homepage wrapper (see page.module.css `.home`) opts in via
 // --font-inter / --font-jetbrains-mono.
-const inter = Inter({
-  subsets: ["latin"],
+// Self-hosted (latin subset, variable weight) rather than next/font/google so
+// the build never depends on fetching from Google Fonts.
+const inter = localFont({
+  src: "./fonts/InterVF-latin.woff2",
   variable: "--font-inter",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMonoVF-latin.woff2",
   variable: "--font-jetbrains-mono",
-  weight: ["400", "500"],
+  weight: "400 500",
   display: "swap",
 });
 

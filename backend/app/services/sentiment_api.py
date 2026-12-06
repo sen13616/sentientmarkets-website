@@ -1,4 +1,10 @@
 """
+Engine: v2 (external SentimentAPI proxy). The only module that talks to
+SentimentAPI; used by routes/stock_v2.py, routes/market_v2.py, screener.py and
+(for the market overview) mood.py. No scoring happens here — scores are
+computed upstream. The local v1 scorer lives in sentiment_service.py /
+aggregator.py / scorer.py.
+
 Async client for the external SentimentAPI (docs/SENTIMENTAPI_CONTRACT.md).
 
 Every call is Redis-cache-first (services/cache.py) — the pro tier allows

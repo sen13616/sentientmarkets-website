@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import Nav from '../Nav';
-import Footer from '../Footer';
-import Reveal from '../Reveal';
+import Nav from '../shared/Nav';
+import Footer from '../shared/Footer';
+import Reveal from '../shared/Reveal';
 import IndexHeader from './IndexHeader';
 import BreadthStrip from './BreadthStrip';
 import DistributionCard from './DistributionCard';

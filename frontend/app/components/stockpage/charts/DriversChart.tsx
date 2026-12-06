@@ -1,14 +1,14 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type JSX } from 'react';
 import { motion } from 'framer-motion';
 import { HistoryPayload } from '../types';
 import { CHANNEL_ORDER, stackContributions, fmtPointDate, fmtShortDate } from '@/lib/stockMath';
 import { labelIndices, makeScale } from './chartUtils';
 import GapBands from './GapBands';
-import ChartTooltip from './ChartTooltip';
+import ChartTooltip from '@/app/components/charts/ChartTooltip';
 import useChartHover from './useChartHover';
-import useCompactChart from './useCompactChart';
+import useCompactChart from '@/app/components/charts/useCompactChart';
 import css from '../stockpage.module.css';
 
 // PR reserves room for the final centered x tick (Part B: no clipping).
@@ -130,6 +130,7 @@ export default function DriversChart({ history }: { history: HistoryPayload }) {
       </svg>
       {hover && hp && (
         <ChartTooltip
+          styles={css}
           xFrac={hover.x / W}
           title={fmtPointDate(points[hover.i].t, history.interval)}
           rows={[

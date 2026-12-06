@@ -1,4 +1,6 @@
 """
+Engine: v2 (external SentimentAPI proxy). Scheduled sweep over sentiment_api.py.
+
 Screener blob builder. Upstream has NO bulk endpoint — per-ticker
 /v1/sentiment/{t}?detail=full is the only source of sub-indices,
 confidence, percentile, and freshness — so a scheduled sweep walks the

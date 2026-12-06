@@ -24,13 +24,15 @@ function resolveSlug(param: string): void {
   notFound();
 }
 
-export function generateMetadata({ params }: { params: { ticker: string } }) {
-  resolveSlug(params.ticker);
+type Props = { params: Promise<{ ticker: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  resolveSlug((await params).ticker);
   return { title: 'S&P 500 — SentientMarkets' };
 }
 
-export default async function Page({ params }: { params: { ticker: string } }) {
-  resolveSlug(params.ticker);
+export default async function Page({ params }: Props) {
+  resolveSlug((await params).ticker);
 
   // Upstream 503 → light error state. This page has no local-scorer
   // fallback and must never render the dark AssetPage.

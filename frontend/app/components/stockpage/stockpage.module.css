@@ -1,5 +1,5 @@
 /* Stock page — faithful port of docs/stock-page-mockup.html.
-   Tokens are the mockup's own (close cousins of DESIGN.md); fonts come from
+   Tokens are the mockup's own (close cousins of docs/design/DESIGN.md); fonts come from
    the CSS vars layout.tsx already exposes. This module never touches
    globals — the white body comes from the shared `home-light` marker. */
 

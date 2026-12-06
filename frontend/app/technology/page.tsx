@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import styles from '../page.module.css';
-import Nav from '../components/Nav';
-import Reveal from '../components/Reveal';
+import Nav from '../components/shared/Nav';
+import Reveal from '../components/shared/Reveal';
 
 export const metadata = {
   title: 'Technology — SentientMarkets',

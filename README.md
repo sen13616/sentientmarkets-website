@@ -15,7 +15,7 @@ The site runs on **two scoring engines**:
 ## Architecture
 
 ```
-                         ┌──────────────────────────── Next.js 14 (Vercel) ───────────────────────────┐
+                         ┌──────────────────────────── Next.js 16 (Vercel) ───────────────────────────┐
                          │  /stock/[t]   /index/sp500   /screener   │  /etf /crypto /commodity      │
                          │  (light, SentimentAPI-backed)            │  /forex /index… (dark AssetPage)│
                          └───────────────┬──────────────────────────┴──────────────┬────────────────┘
@@ -32,7 +32,7 @@ The site runs on **two scoring engines**:
 The browser never talks to SentimentAPI with the pro key — every v2 call goes
 through this backend, where it is Redis-cached (the pro tier allows 120 req/60 s).
 The one exception is the `/api-access` page, which calls SentimentAPI's public
-`/v1/demo-key` mint endpoint directly from the browser (see `APIACESSPAGE.md`).
+`/v1/demo-key` mint endpoint directly from the browser (see `docs/specs/API_ACCESS_PAGE.md`).
 
 ### 1. SentimentAPI path (S&P 500 equities)
 
@@ -137,7 +137,10 @@ backend/                     FastAPI service
       sources/               one module per data provider (yfinance, alpha_vantage,
                              apewisdom, fear_greed, finnhub, google_trends, search)
   tests/                     pytest suite (no Redis/network needed)
-frontend/                    Next.js 14 (App Router, TypeScript, Tailwind + CSS modules)
+  scripts/probes/            standalone probe_*.py scripts that hit each live data source
+  requirements.in            direct dependencies (pip-compile → requirements.txt)
+  requirements-dev.in        dev/test tooling (pip-compile → requirements-dev.txt)
+frontend/                    Next.js 16 (App Router, TypeScript, Tailwind + CSS modules)
   app/
     page.tsx                 homepage (search, mood card, snapshot, social feed, heart canvas)
     stock/[ticker]/          light SentimentAPI stock page
@@ -146,15 +149,20 @@ frontend/                    Next.js 14 (App Router, TypeScript, Tailwind + CSS 
     etf|crypto|commodity|forex/[ticker]/   dark AssetPage (v1 scorer)
     api-access/              demo-key flow, quickstart, contact form
     technology|about|faq|contact|privacy|terms/
-    components/              stockpage/, indexpage/, screenerpage/, AssetPage, Nav, …
+    components/              shared/ (Nav, Footer, …), home/, charts/, assetpage/ (dark AssetPage),
+                             stockpage/, indexpage/, screenerpage/
   lib/api.ts                 typed backend client
-  middleware.ts              S&P 500 alias 308s, removed-index 404s
-docs/                        SentimentAPI contract + change log
-agent/                       design-system, checklist & feature-spec docs
-data_validation/             standalone scripts to probe each data source
-DESIGN.md                    current design system (source of truth)
-NOTES.md                     pre-launch findings and status
-APIACESSPAGE.md              /api-access demo-key + contact spec
+  lib/types.ts               response types for every backend route
+  proxy.ts                   S&P 500 alias 308s, removed-index 404s
+docs/
+  SENTIMENTAPI_CONTRACT.md   SentimentAPI contract
+  API_CHANGES.md             SentimentAPI change log
+  design/DESIGN.md           current light design system (source of truth)
+  specs/API_ACCESS_PAGE.md   /api-access demo-key + contact spec
+  specs/MARKET_OVERVIEW.md   market overview feature spec
+  notes/PRELAUNCH_NOTES.md   archived pre-launch findings and status
+agent/                       agent pre-completion checklist, feature-spec template,
+                             v1 dark-theme design system (AssetPage only)
 ```
 
 ## API
@@ -190,10 +198,12 @@ the screener blob and SentimentAPI caches live there, so v2 pages degrade.
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8080
+cp .env.example .env        # then fill in the keys
+uvicorn app.main:app --reload --reload-dir app --port 8080
 ```
 
-Environment variables (`backend/.env`):
+Environment variables: copy `backend/.env.example` to `backend/.env`. The
+template is the source of truth; for reference, the variables are:
 
 ```
 # Local v1 scorer + narratives
@@ -215,22 +225,42 @@ ENVIRONMENT=development
 CORS_ORIGINS=               # comma-separated; empty = default deployed origins
 ```
 
-Tests (install `pytest` into the venv first — it is not in `requirements.txt`):
+Tests (the test tooling lives in `requirements-dev.txt`, which includes the runtime requirements):
 
 ```bash
 cd backend
+pip install -r requirements-dev.txt
 .venv/bin/python -m pytest tests/ -q
 ```
 
-### Frontend (Next.js)
+Dependencies are managed with [pip-tools](https://pip-tools.readthedocs.io/).
+Do not edit `requirements.txt` by hand: change `backend/requirements.in` and
+regenerate the lockfiles:
+
+```bash
+pip-compile --strip-extras requirements.in -o requirements.txt
+pip-compile --strip-extras requirements-dev.in -o requirements-dev.txt
+# bump a single package: add --upgrade-package <name>
+```
+
+`backend/scripts/probes/` holds standalone `probe_*.py` scripts that call each
+live data source; see its README.
+
+### Frontend (Next.js 16, Node ≥ 20.9)
+
+Dev and build run on Turbopack.
 
 ```bash
 cd frontend
 npm install
+cp .env.local.example .env.local
 npm run dev          # http://localhost:3000
+npm run lint         # ESLint CLI
+npm run check        # tsc --noEmit + ESLint (what CI runs; next build no longer lints)
 ```
 
-`frontend/.env.local`:
+Environment variables: copy `frontend/.env.local.example` to
+`frontend/.env.local`. The template is the source of truth; for reference:
 
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8080
@@ -242,7 +272,8 @@ NEXT_PUBLIC_API_ACCESS_LIVE=false   # true enables the live demo-key flow on /ap
 
 - **Backend** — Railway; `Procfile` runs `uvicorn app.main:app` on `$PORT`
   (`runtime.txt` pins Python 3.12). Redis should be co-located in the same
-  region (see `NOTES.md`). Set `CORS_ORIGINS` to the production frontend domains.
+  region (see `docs/notes/PRELAUNCH_NOTES.md`). Set `CORS_ORIGINS` to the
+  production frontend domains.
 - **Frontend** — Vercel; point `NEXT_PUBLIC_API_URL` at the deployed backend.
   Preview deploys are allowed by the CORS regex in `main.py`, which is pinned to
   the Vercel account slug.
@@ -251,5 +282,5 @@ NEXT_PUBLIC_API_ACCESS_LIVE=false   # true enables the live demo-key flow on /ap
 
 **Backend:** FastAPI · APScheduler · Redis · httpx · Anthropic (Claude Haiku) ·
 yfinance · pytrends · pandas/numpy · Resend
-**Frontend:** Next.js 14 · React 18 · TypeScript · Tailwind CSS + CSS modules ·
+**Frontend:** Next.js 16 · React 19 · TypeScript · Tailwind CSS + CSS modules ·
 Chart.js · Framer Motion

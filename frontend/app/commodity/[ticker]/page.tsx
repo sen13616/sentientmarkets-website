@@ -1,9 +1,13 @@
-import AssetPage from '@/app/components/AssetPage';
+import AssetPage from '@/app/components/assetpage/AssetPage';
 
-export function generateMetadata({ params }: { params: { ticker: string } }) {
-  return { title: `${params.ticker.toUpperCase()} — SentientMarkets` };
+type Props = { params: Promise<{ ticker: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { ticker } = await params;
+  return { title: `${ticker.toUpperCase()} — SentientMarkets` };
 }
 
-export default function CommodityPage({ params }: { params: { ticker: string } }) {
-  return <AssetPage ticker={params.ticker} />;
+export default async function CommodityPage({ params }: Props) {
+  const { ticker } = await params;
+  return <AssetPage ticker={ticker} />;
 }

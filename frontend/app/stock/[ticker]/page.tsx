@@ -9,19 +9,23 @@ const SP500_INDEX_ALIASES = new Set(['SPY', '^GSPC', 'GSPC', 'SPX', '^SPX']);
 // The proxy's Redis is the caching layer; never let Next cache this route.
 export const dynamic = 'force-dynamic';
 
-export function generateMetadata({ params }: { params: { ticker: string } }) {
+type Props = { params: Promise<{ ticker: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { ticker: rawTicker } = await params;
   // Runs before the streamed loading shell commits a 200 — this is what
   // turns the S&P alias redirect into a real HTTP 308.
-  if (SP500_INDEX_ALIASES.has(decodeURIComponent(params.ticker).toUpperCase())) {
+  if (SP500_INDEX_ALIASES.has(decodeURIComponent(rawTicker).toUpperCase())) {
     permanentRedirect('/index/sp500');
   }
-  return { title: `${params.ticker.toUpperCase()} — SentientMarkets` };
+  return { title: `${rawTicker.toUpperCase()} — SentientMarkets` };
 }
 
-export default async function StockPage({ params }: { params: { ticker: string } }) {
-  const ticker = params.ticker.toUpperCase();
+export default async function StockPage({ params }: Props) {
+  const { ticker: rawTicker } = await params;
+  const ticker = rawTicker.toUpperCase();
 
-  if (SP500_INDEX_ALIASES.has(decodeURIComponent(params.ticker).toUpperCase())) {
+  if (SP500_INDEX_ALIASES.has(decodeURIComponent(rawTicker).toUpperCase())) {
     permanentRedirect('/index/sp500');
   }
 
@@ -37,7 +41,7 @@ export default async function StockPage({ params }: { params: { ticker: string }
   const compositePromise = getStockSentimentV2(ticker).catch(() => null);
   const historyPromise = getStockHistoryV2(ticker, 30).catch(() => null);
 
-  const composite: any = await compositePromise;
+  const composite = await compositePromise;
   if (!composite) {
     return <NotCoveredPage ticker={ticker} variant="unavailable" />;
   }

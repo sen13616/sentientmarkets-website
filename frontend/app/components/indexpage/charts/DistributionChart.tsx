@@ -3,9 +3,9 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { HistogramBucket } from '../types';
-import ChartTooltip from './ChartTooltip';
-import useCompactChart from './useCompactChart';
-import useDrawIn from './useDrawIn';
+import ChartTooltip from '@/app/components/charts/ChartTooltip';
+import useCompactChart from '@/app/components/charts/useCompactChart';
+import useDrawIn from '@/app/components/charts/useDrawIn';
 import s from '../indexpage.module.css';
 
 // Compact keeps the 10-unit labels legible at phone widths (≈9px real
@@ -154,6 +154,7 @@ export default function DistributionChart({ histogram }: { histogram: HistogramB
     </svg>
     {hb && hover !== null && (
       <ChartTooltip
+        styles={s}
         xFrac={(PL + hover * slot + slot / 2) / W}
         title={`score ${hb.from}–${hb.to}`}
         rows={[
